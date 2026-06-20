@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#ea580c">
+  <title>Comidas Verano 2026</title>
+  <style>
+    :root {
+      --c-primary:      #ea580c;
+      --c-primary-dark: #c2410c;
+      --c-primary-bg:   #fff7ed;
+      --c-bg:           #fafaf9;
+      --c-card:         #ffffff;
+      --c-text:         #1c1917;
+      --c-muted:        #78716c;
+      --c-border:       #e7e5e4;
+      --c-taper:        #15803d;
+      --c-taper-bg:     #f0fdf4;
+      --c-valeria:      #be185d;
+      --c-valeria-bg:   #fdf2f8;
+      --c-today-border: #f97316;
+      --c-today-bg:     #fff7ed;
+      --radius:         14px;
+      --shadow:         0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--c-bg);
+      color: var(--c-text);
+      min-height: 100dvh;
+      font-size: 15px;
+    }
+
+    /* ── HEADER ─────────────────────────────── */
+    .header {
+      background: var(--c-primary);
+      color: #fff;
+      padding: 14px 18px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 6px rgba(0,0,0,.18);
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; }
+    .header h1  { font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; }
+    .header-date { font-size: .75rem; opacity: .85; margin-top: 3px; text-transform: capitalize; }
+
+    /* ── WEEK NAV ────────────────────────────── */
+    .week-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--c-border);
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .btn-arrow {
+      background: none; border: none; color: var(--c-primary);
+      width: 48px; height: 48px; font-size: 1.3rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: opacity .15s;
+    }
+    .btn-arrow:disabled { opacity: .25; cursor: default; }
+    .btn-arrow:not(:disabled):active { opacity: .6; }
+    .week-title {
+      flex: 1; text-align: center; font-size: .875rem;
+      font-weight: 700; color: var(--c-text); line-height: 1.3;
+    }
+
+    /* ── WEEK SELECTOR ───────────────────────── */
+    .week-select-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--c-border);
+      padding: 0 16px 10px;
+    }
+    .week-select {
+      width: 100%; padding: 8px 36px 8px 12px;
+      border: 1.5px solid var(--c-border); border-radius: 8px;
+      font-size: .85rem; color: var(--c-text); background: var(--c-bg);
+      cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2378716c' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center; background-size: 16px;
+    }
+
+    /* ── TABS ────────────────────────────────── */
+    .tabs {
+      display: flex; background: #fff;
+      border-bottom: 1px solid var(--c-border);
+    }
+    .tab {
+      flex: 1; text-align: center; padding: 11px 0;
+      font-size: .875rem; font-weight: 600; color: var(--c-muted);
+      cursor: pointer; border-bottom: 2.5px solid transparent;
+      transition: color .15s, border-color .15s; user-select: none;
+    }
+    .tab.active { color: var(--c-primary); border-bottom-color: var(--c-primary); }
+
+    /* ── CONTENT ─────────────────────────────── */
+    .content { padding: 14px 14px 32px; max-width: 560px; margin: 0 auto; }
+
+    /* ── DAY CARDS ───────────────────────────── */
+    .day-card {
+      background: var(--c-card); border-radius: var(--radius);
+      box-shadow: var(--shadow); margin-bottom: 12px;
+      overflow: hidden; border: 2px solid transparent;
+    }
+    .day-card.es-hoy {
+      border-color: var(--c-today-border); background: var(--c-today-bg);
+    }
+
+    .day-header {
+      padding: 11px 15px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--c-border);
+    }
+    .day-name  { font-weight: 800; font-size: 1rem; }
+    .day-fecha { font-size: .78rem; color: var(--c-muted); margin-top: 1px; }
+    .hoy-pill  {
+      background: var(--c-primary); color: #fff; font-size: .65rem;
+      font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: 20px;
+    }
+
+    /* ── MEAL ────────────────────────────────── */
+    .meal { padding: 11px 15px; }
+    .meal + .meal { border-top: 1px solid var(--c-border); }
+
+    .meal-label {
+      font-size: .68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .09em; color: var(--c-muted); margin-bottom: 5px;
+    }
+    .meal-plato  { font-size: .97rem; font-weight: 600; line-height: 1.35; }
+    .meal-sub    { font-size: .8rem; color: var(--c-muted); margin-top: 3px; line-height: 1.4; }
+
+    .badges { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+    .badge {
+      font-size: .68rem; font-weight: 600; padding: 3px 8px;
+      border-radius: 20px; white-space: nowrap;
+    }
+    .badge-taper   { background: var(--c-taper-bg);   color: var(--c-taper); }
+    .badge-valeria { background: var(--c-valeria-bg); color: var(--c-valeria); }
+    .badge-tiempo  { background: #f1f5f9; color: #475569; }
+
+    /* ── SHOPPING LIST ───────────────────────── */
+    .compra-acciones {
+      display: flex; gap: 8px; margin-bottom: 14px;
+    }
+    .btn-compra {
+      flex: 1; padding: 9px; border: 1.5px solid var(--c-border);
+      border-radius: 8px; background: #fff; font-size: .8rem;
+      color: var(--c-muted); cursor: pointer; font-weight: 500;
+      transition: background .12s;
+    }
+    .btn-compra:active { background: var(--c-bg); }
+
+    .cat-titulo {
+      font-size: .7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .09em; color: var(--c-muted);
+      padding-bottom: 6px; margin-bottom: 4px;
+      border-bottom: 1.5px solid var(--c-border);
+    }
+    .compra-cat { margin-bottom: 20px; }
+
+    .compra-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--c-border);
+      cursor: pointer; transition: opacity .1s;
+    }
+    .compra-item:last-child { border-bottom: none; }
+    .compra-item:active { opacity: .6; }
+
+    .compra-item input[type="checkbox"] {
+      width: 18px; height: 18px; accent-color: var(--c-primary);
+      flex-shrink: 0; margin-top: 1px; cursor: pointer;
+    }
+    .compra-item span {
+      font-size: .9rem; line-height: 1.45; flex: 1;
+      pointer-events: none;
+    }
+    .compra-item.done span { text-decoration: line-through; color: var(--c-muted); }
+
+    /* ── UTIL ────────────────────────────────── */
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>🍴 Comidas Verano 2026</h1>
+  </div>
+  <div class="header-date" id="js-hoy"></div>
+</div>
+
+<div class="week-bar">
+  <button class="btn-arrow" id="js-prev" onclick="moverSemana(-1)">‹</button>
+  <div class="week-title" id="js-titulo"></div>
+  <button class="btn-arrow" id="js-next" onclick="moverSemana(1)">›</button>
+</div>
+
+<div class="week-select-wrap">
+  <select class="week-select" id="js-select" onchange="irA(+this.value)"></select>
+</div>
+
+<div class="tabs">
+  <div class="tab active" id="tab-menu"   onclick="tab('menu')">🍽 Menú</div>
+  <div class="tab"        id="tab-compra" onclick="tab('compra')">🛒 Compra</div>
+</div>
+
+<div class="content">
+  <div id="view-menu"></div>
+  <div id="view-compra" class="hidden"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// DATOS  —  añade cada semana aquí al final del array
+// ═══════════════════════════════════════════════════════════════
+const SEMANAS = [
+  {
+    id: 'S01',
+    titulo: 'Semana 1 · 22–26 Jun',
+    inicio: '2026-06-22',          // lunes de la semana (ISO)
+    dias: [
+      {
+        nombre: 'Lunes', fecha: '22 Jun',
+        comida: {
+          plato:   'Lentejas estofadas con chorizo y verduras',
+          sub:     'Zanahoria, cebolla, puerro · mejoran de un día para otro',
+          postre:  'Fruta de temporada',
+          taper:   true, valeria: true,
+          tiempo:  '10 min + 35 min olla'
+        },
+        cena: {
+          plato:   'Tortilla de patata',
+          sub:     'Tomate aliñado con aceite y orégano',
+          tiempo:  '25 min'
+        }
+      },
+      {
+        nombre: 'Martes', fecha: '23 Jun',
+        comida: {
+          plato:   'Pollo al horno con patatas',
+          sub:     'Muslos con ajo, aceite y romero · todo en una bandeja',
+          postre:  'Yogur',
+          taper:   true, valeria: true,
+          tiempo:  '10 min + 45 min horno'
+        },
+        cena: {
+          plato:   'Crema de calabacín',
+          sub:     'Calabacín + cebolla + quesito · con pan tostado',
+          tiempo:  '20 min'
+        }
+      },
+      {
+        nombre: 'Miércoles', fecha: '24 Jun',
+        comida: {
+          plato:   'Albóndigas en salsa con patatas dado',
+          sub:     'Salsa de tomate · patatas cocidas o al horno',
+          postre:  'Fruta',
+          taper:   true, valeria: true,
+          tiempo:  '20 min + 25 min'
+        },
+        cena: {
+          plato:   'Sopa de fideos',
+          sub:     'Caldo de pollo, fideos finos, zanahoria',
+          tiempo:  '15 min'
+        }
+      },
+      {
+        nombre: 'Jueves', fecha: '25 Jun',
+        comida: {
+          plato:   'Merluza al horno con patatas',
+          sub:     'Filetes sobre cama de patatas · limón y aceite',
+          postre:  'Fruta',
+          taper:   true, valeria: true,
+          tiempo:  '10 min + 25 min horno'
+        },
+        cena: {
+          plato:   'Huevos revueltos con champiñones',
+          sub:     'Ensalada simple · pan tostado',
+          tiempo:  '15 min'
+        }
+      },
+      {
+        nombre: 'Viernes', fecha: '26 Jun',
+        comida: {
+          plato:   'Arroz con tomate y salchichas',
+          sub:     'Arroz con tomate frito y salchichas en rodajas',
+          postre:  '🍦 Helado (¡viernes!)',
+          taper:   true, valeria: true,
+          tiempo:  '20 min'
+        },
+        cena: {
+          plato:   'Napolitanas de jamón york y queso',
+          sub:     'Fruta al lado · horno o airfryer',
+          tiempo:  '10 min'
+        }
+      }
+    ],
+    compra: [
+      {
+        cat: 'Proteínas',
+        items: [
+          'Lentejas pardinas — 400 g',
+          'Chorizo — 1 trozo pequeño',
+          'Pollo (muslos/contramuslos) — 1,2 kg',
+          'Carne picada mixta (o albóndigas hechas) — 500 g',
+          'Merluza en filetes (fresca o congelada) — 600 g',
+          'Salchichas frescas — 1 paquete',
+          'Huevos — 1 docena',
+          'Jamón york — 200 g',
+          'Queso para fundir — 150 g'
+        ]
+      },
+      {
+        cat: 'Verduras y fruta',
+        items: [
+          'Patatas — 2 kg',
+          'Cebolla — 5-6 unidades',
+          'Zanahoria — 500 g',
+          'Puerro — 2 unidades',
+          'Tomate — 4-5 unidades',
+          'Calabacín — 2 unidades',
+          'Champiñones — 250 g',
+          'Lechuga — 1',
+          'Ajo — 1 cabeza',
+          'Fruta de temporada (sandía, melón, melocotón...)'
+        ]
+      },
+      {
+        cat: 'Básicos / despensa',
+        items: [
+          'Fideos finos para sopa — 200 g',
+          'Arroz — 500 g',
+          'Tomate frito — 1 bote grande',
+          'Caldo de pollo (brick) — 1 litro',
+          'Napolitanas (o masa + relleno)',
+          'Pan de barra o molde',
+          'Yogures — 1 pack',
+          'Helado — 1 tarrina',
+          'Quesitos — 1 caja'
+        ]
+      },
+      {
+        cat: 'Ya deberías tener',
+        items: [
+          'Aceite de oliva',
+          'Sal, pimentón, orégano',
+          'Romero o tomillo',
+          'Limón'
+        ]
+      }
+    ]
+  }
+  // ← SEMANA 2 SE AÑADE AQUÍ
+];
+
+// ═══════════════════════════════════════════════════════════════
+// ESTADO
+// ═══════════════════════════════════════════════════════════════
+let idx = 0;
+let tabActiva = 'menu';
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+function init() {
+  const hoy = new Date();
+
+  // Fecha en header
+  document.getElementById('js-hoy').textContent =
+    hoy.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  // Detectar semana activa
+  const hoyMs = hoy.setHours(0,0,0,0);
+  idx = 0;
+  for (let i = 0; i < SEMANAS.length; i++) {
+    const ini = new Date(SEMANAS[i].inicio).setHours(0,0,0,0);
+    const fin = ini + 6 * 864e5;
+    if (hoyMs >= ini && hoyMs <= fin) { idx = i; break; }
+    if (hoyMs > fin) idx = i;
+  }
+
+  // Poblar selector
+  const sel = document.getElementById('js-select');
+  sel.innerHTML = SEMANAS.map((s, i) =>
+    `<option value="${i}">${s.titulo}</option>`
+  ).join('');
+
+  render();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════
+function render() {
+  const s = SEMANAS[idx];
+
+  // Controles de cabecera
+  document.getElementById('js-titulo').textContent = s.titulo;
+  document.getElementById('js-select').value = idx;
+  document.getElementById('js-prev').disabled = idx === 0;
+  document.getElementById('js-next').disabled = idx === SEMANAS.length - 1;
+
+  // Fecha de hoy normalizada
+  const hoy = (new Date()).setHours(0,0,0,0);
+
+  // ── Menú ──
+  document.getElementById('view-menu').innerHTML = s.dias.map((d, di) => {
+    const diaMs = new Date(s.inicio).setHours(0,0,0,0) + di * 864e5;
+    const esHoy = diaMs === hoy;
+
+    const badgesComida = [
+      d.comida.taper   ? '<span class="badge badge-taper">🥡 Taper</span>'     : '',
+      d.comida.valeria ? '<span class="badge badge-valeria">💚 Valeria</span>' : '',
+      d.comida.tiempo  ? `<span class="badge badge-tiempo">⏱ ${d.comida.tiempo}</span>` : ''
+    ].join('');
+
+    return `
+      <div class="day-card${esHoy ? ' es-hoy' : ''}">
+        <div class="day-header">
+          <div>
+            <div class="day-name">${d.nombre}</div>
+            <div class="day-fecha">${d.fecha}</div>
+          </div>
+          ${esHoy ? '<span class="hoy-pill">Hoy</span>' : ''}
+        </div>
+        <div class="meal">
+          <div class="meal-label">🍽 Comida</div>
+          <div class="meal-plato">${d.comida.plato}</div>
+          ${d.comida.sub    ? `<div class="meal-sub">${d.comida.sub}</div>` : ''}
+          ${d.comida.postre ? `<div class="meal-sub">Postre: <strong>${d.comida.postre}</strong></div>` : ''}
+          ${badgesComida    ? `<div class="badges">${badgesComida}</div>` : ''}
+        </div>
+        <div class="meal">
+          <div class="meal-label">🌙 Cena</div>
+          <div class="meal-plato">${d.cena.plato}</div>
+          ${d.cena.sub    ? `<div class="meal-sub">${d.cena.sub}</div>` : ''}
+          ${d.cena.tiempo ? `<div class="badges"><span class="badge badge-tiempo">⏱ ${d.cena.tiempo}</span></div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+
+  // ── Compra ──
+  renderCompra(s);
+}
+
+function renderCompra(s) {
+  const key     = `compra-${s.id}`;
+  const checked = JSON.parse(localStorage.getItem(key) || '{}');
+
+  document.getElementById('view-compra').innerHTML = `
+    <div class="compra-acciones">
+      <button class="btn-compra" onclick="marcarTodo(true)">✓ Marcar todo</button>
+      <button class="btn-compra" onclick="marcarTodo(false)">✗ Limpiar</button>
+    </div>
+    ${s.compra.map(cat => `
+      <div class="compra-cat">
+        <div class="cat-titulo">${cat.cat}</div>
+        ${cat.items.map((item, i) => {
+          const k = `${cat.cat}|${i}`;
+          return `
+            <div class="compra-item${checked[k] ? ' done' : ''}"
+                 onclick="toggleItem('${cat.cat}', ${i})">
+              <input type="checkbox" ${checked[k] ? 'checked' : ''}
+                     onclick="event.stopPropagation(); toggleItem('${cat.cat}', ${i})">
+              <span>${item}</span>
+            </div>`;
+        }).join('')}
+      </div>`
+    ).join('')}`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ACCIONES
+// ═══════════════════════════════════════════════════════════════
+function moverSemana(d) {
+  const n = idx + d;
+  if (n >= 0 && n < SEMANAS.length) { idx = n; render(); }
+}
+
+function irA(i) { idx = i; render(); }
+
+function tab(nombre) {
+  tabActiva = nombre;
+  document.getElementById('view-menu').classList.toggle('hidden', nombre !== 'menu');
+  document.getElementById('view-compra').classList.toggle('hidden', nombre !== 'compra');
+  document.getElementById('tab-menu').classList.toggle('active', nombre === 'menu');
+  document.getElementById('tab-compra').classList.toggle('active', nombre === 'compra');
+}
+
+function toggleItem(cat, i) {
+  const s   = SEMANAS[idx];
+  const key = `compra-${s.id}`;
+  const ch  = JSON.parse(localStorage.getItem(key) || '{}');
+  const k   = `${cat}|${i}`;
+  ch[k] = !ch[k];
+  localStorage.setItem(key, JSON.stringify(ch));
+  renderCompra(s);
+}
+
+function marcarTodo(estado) {
+  const s   = SEMANAS[idx];
+  const key = `compra-${s.id}`;
+  const ch  = {};
+  if (estado) {
+    s.compra.forEach(cat =>
+      cat.items.forEach((_, i) => { ch[`${cat.cat}|${i}`] = true; })
+    );
+  }
+  localStorage.setItem(key, JSON.stringify(ch));
+  renderCompra(s);
+}
+
+// ─────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
